@@ -1,0 +1,265 @@
+From: <Saved by Blink>
+Snapshot-Content-Location: https://afrozp027-netizen.github.io/SK-Vision/
+Subject: SK Vision
+Date: Sun, 27 Dec 2026 14:53:41 GMT
+MIME-Version: 1.0
+Content-Type: multipart/related;
+	type="text/html";
+	boundary="----MultipartBoundary--KFzYirpHS8jTEhStd2wPbzdW9ejT5Ijr4yLtHVEQyE----"
+
+
+------MultipartBoundary--KFzYirpHS8jTEhStd2wPbzdW9ejT5Ijr4yLtHVEQyE----
+Content-Type: text/html
+Content-ID: <frame-E0FF658D6710311A80A473556003078A@mhtml.blink>
+Content-Transfer-Encoding: binary
+Content-Location: https://afrozp027-netizen.github.io/SK-Vision/
+
+<!DOCTYPE html><html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><link rel="stylesheet" type="text/css" href="cid:css-393eaa06-ff65-485a-9035-3ff7a35d2696@mhtml.blink" />
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SK Vision</title>
+
+
+</head>
+<body>
+<video id="cam" playsinline="" muted="" autoplay=""></video>
+<canvas id="env" width="720" height="1402"></canvas>
+<canvas id="gl" data-engine="three.js r160" width="720" height="1402"></canvas>
+<div id="world"><div style="overflow: hidden; width: 384px; height: 748px;"><div style="transform-origin: 0px 0px; pointer-events: none; width: 384px; height: 748px;"><div style="transform-style: preserve-3d; width: 384px; height: 748px;"></div></div></div></div>
+<canvas id="fx" width="720" height="1402"></canvas>
+<canvas id="hands" width="720" height="1402"></canvas>
+
+<div id="hud">
+  <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
+  
+  
+  
+  <div id="toast"></div>
+  
+  
+  <button id="menuBtn" data-act="menu">Menu</button>
+  <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
+  <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
+  
+</div>
+
+<div id="start">
+  <div class="card">
+    <h1>SK <span>Vision</span></h1>
+    <p>Your iPhone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
+    <ul>
+      <li>Open this in Safari and allow camera, motion and location (for weather)</li>
+      <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
+      <li>Good light makes hand tracking much better</li>
+    </ul>
+    <button id="go" disabled="">Start</button>
+    <div id="st">Loading hand tracking (about 8 MB)…</div>
+  </div>
+</div>
+
+
+
+
+<video playsinline="" autoplay="" style="position: fixed; left: 0px; top: 0px; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; z-index: -1;"></video></body></html>
+------MultipartBoundary--KFzYirpHS8jTEhStd2wPbzdW9ejT5Ijr4yLtHVEQyE----
+Content-Type: text/css
+Content-Transfer-Encoding: binary
+Content-Location: cid:css-393eaa06-ff65-485a-9035-3ff7a35d2696@mhtml.blink
+
+@charset "utf-8";
+
+:root { --acc: #5ee0ff; --glass: rgba(18,20,28,.78); --ink: #f4f7ff; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body { margin: 0px; height: 100%; background: rgb(0, 0, 0); color: var(--ink); font: 16px / 1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; }
+
+#cam, #env, #gl, #fx, #hands { position: fixed; inset: 0px; width: 100%; height: 100%; }
+
+#cam { object-fit: cover; transition: opacity 0.5s; }
+
+#env { display: none; }
+
+#gl, #fx, #hands { pointer-events: none; }
+
+#gl { z-index: 3; }
+
+#fx { z-index: 4; }
+
+#hands { z-index: 5; }
+
+#world { position: fixed; inset: 0px; z-index: 2; }
+
+#world > div { pointer-events: none; }
+
+.panel { pointer-events: auto; touch-action: none; background: var(--glass); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 26px; padding: 14px; color: var(--ink); box-shadow: rgba(0, 0, 0, 0.45) 0px 30px 80px; outline: 3px solid transparent; outline-offset: 4px; transition: outline-color 0.15s; }
+
+.panel.aim { outline-color: rgba(94, 224, 255, 0.45); }
+
+.panel.held { outline-color: var(--acc); }
+
+.panel[hidden] { display: none; }
+
+.scr { border-radius: 16px; overflow: hidden; background: rgb(0, 0, 0); aspect-ratio: 16 / 9; }
+
+.scr { transform: translateZ(0px); backface-visibility: hidden; }
+
+.scr iframe { width: 100%; height: 100%; border: 0px; display: block; }
+
+.scr canvas { width: 100%; height: 100%; display: block; background: rgb(0, 0, 0); }
+
+.grab { height: 34px; display: flex; align-items: center; justify-content: center; }
+
+.grab::after { content: ""; width: 150px; height: 9px; border-radius: 9px; background: rgba(255, 255, 255, 0.4); }
+
+.held .grab::after { background: var(--acc); }
+
+.bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+button { color: var(--ink); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; min-height: 54px; padding: 0px 20px; cursor: pointer; transition: transform 0.12s, background 0.12s; }
+
+button.hover { background: rgba(94, 224, 255, 0.25); border-color: var(--acc); }
+
+button.flash { transform: scale(0.92); background: var(--acc); color: rgb(0, 16, 24); }
+
+.wbar, .wlinks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+.wbar { margin-bottom: 10px; }
+
+.wlinks { margin-top: 10px; }
+
+.btn { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; min-height: 54px; padding: 0px 20px; }
+
+.wbox { position: relative; height: 540px; border-radius: 16px; overflow: hidden; background: rgb(255, 255, 255); }
+
+.wbox iframe { position: relative; z-index: 1; width: 100%; height: 100%; border: 0px; display: block; background: none; }
+
+.wtip { position: absolute; inset: auto 16px 16px; z-index: 0; color: rgb(51, 51, 68); font-size: 17px; text-align: center; }
+
+.info h2 { margin: 2px 4px 10px; font-size: 24px; line-height: 1.1; }
+
+.info p { margin: 0px 4px 9px; font-size: 17px; color: rgb(205, 213, 234); }
+
+.info b { color: var(--acc); }
+
+.clk { display: grid; gap: 2px; padding: 6px 10px; }
+
+.clk b { font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+
+.clk span { font-size: 19px; color: rgb(205, 213, 234); }
+
+.wx { display: grid; gap: 6px; padding: 4px 8px; }
+
+.wxTop { display: flex; align-items: center; justify-content: space-between; }
+
+.wxTop b { font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+
+.wxTop span { font-size: 54px; line-height: 1; }
+
+#wxC { font-size: 20px; font-weight: 600; }
+
+.sub { font-size: 16px; color: rgb(170, 180, 204); }
+
+.hrs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; text-align: center; font-size: 15px; color: rgb(205, 213, 234); }
+
+.hrs div { background: rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 6px 0px; }
+
+.hrs i { display: block; font-style: normal; font-size: 22px; }
+
+#hud { position: fixed; inset: 0px; z-index: 6; pointer-events: none; padding: max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom)); }
+
+#chip { display: inline-flex; gap: 10px; align-items: center; background: rgba(0, 0, 0, 0.5); border-radius: 999px; padding: 7px 14px; font-size: 13px; color: rgb(223, 230, 245); }
+
+#chip i { width: 9px; height: 9px; border-radius: 50%; background: rgb(255, 93, 108); display: inline-block; }
+
+#chip i.ok { background: rgb(61, 255, 154); }
+
+#menuBtn { pointer-events: auto; position: absolute; right: 14px; bottom: max(18px,env(safe-area-inset-bottom)); background: var(--glass); min-height: 60px; padding: 0px 26px; }
+
+#menu { pointer-events: auto; position: absolute; left: 12px; right: 12px; bottom: max(92px,calc(env(safe-area-inset-bottom) + 82px)); background: var(--glass); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 26px; padding: 16px; display: grid; gap: 10px; max-width: 520px; margin: auto; max-height: calc(100% - 150px); overflow: auto; }
+
+#menu[hidden], .tbar[hidden], #ring[hidden], #shot[hidden] { display: none; }
+
+.hudb { pointer-events: auto; position: absolute; bottom: max(18px,env(safe-area-inset-bottom)); background: var(--glass); min-height: 60px; width: 62px; padding: 0px; font-size: 24px; }
+
+#shot { pointer-events: auto; position: absolute; inset: 0px; background: rgba(0, 0, 0, 0.88); display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; z-index: 3; }
+
+#shot img { max-width: 84vw; max-height: 66vh; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.3); }
+
+#shot p { margin: 0px; color: rgb(205, 213, 234); }
+
+.pctl { position: absolute; top: -92px; right: 10px; display: flex; gap: 12px; }
+
+.pctl button { width: 80px; min-height: 80px; padding: 0px; font-size: 40px; background: var(--glass); }
+
+#flatBar { top: auto; bottom: max(92px,calc(env(safe-area-inset-bottom) + 84px)); }
+
+#ring { position: absolute; left: 0px; top: 0px; width: 0px; height: 0px; pointer-events: auto; will-change: transform; }
+
+.app { position: absolute; width: 58px; height: 58px; margin: -29px 0px 0px -29px; min-height: 0px; padding: 0px; border-radius: 50%; font-size: 26px; border: 2px solid rgba(255, 255, 255, 0.3); color: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.4) 0px 8px 24px; animation: 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) 0s 1 normal both running pop; }
+
+.app span { display: none; position: absolute; top: 64px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; white-space: nowrap; text-shadow: rgb(0, 0, 0) 0px 1px 4px; }
+
+.rclose { width: 52px; height: 52px; margin: -26px 0px 0px -26px; font-size: 22px; }
+
+.app.hover { transform: scale(1.18); border-color: rgb(255, 255, 255); z-index: 2; }
+
+.app.hover span { display: block; font-size: 15px; background: rgba(0, 0, 0, 0.7); padding: 3px 8px; border-radius: 8px; }
+
+@keyframes pop { 
+  0% { transform: scale(0); opacity: 0; }
+}
+
+.kout { min-height: 60px; background: rgba(0, 0, 0, 0.45); border-radius: 14px; padding: 14px 18px; font-size: 26px; margin-bottom: 10px; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+
+.kcar { display: inline-block; width: 2px; height: 30px; background: var(--acc); margin-left: 2px; animation: 1s steps(1) 0s infinite normal none running blink; }
+
+@keyframes blink { 
+  50% { opacity: 0; }
+}
+
+.krow { display: flex; gap: 6px; justify-content: center; margin-bottom: 6px; }
+
+.key { min-width: 62px; min-height: 62px; padding: 0px; font-size: 24px; border-radius: 14px; }
+
+.key.wide { min-width: 260px; font-size: 18px; }
+
+.kgo { background: var(--acc); color: rgb(0, 16, 24); }
+
+.krow button:not(.key) { min-height: 56px; }
+
+#menu h3 { margin: 4px 0px 0px; font-size: 15px; color: rgb(170, 180, 204); font-weight: 600; }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+button.sel { border-color: var(--acc); color: var(--acc); }
+
+#url, #wurl, #castCode { flex: 1 1 0%; min-width: 0px; color: var(--ink); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px; padding: 0px 14px; min-height: 54px; }
+
+.tbar { pointer-events: auto; position: absolute; left: 12px; right: 12px; top: max(56px,calc(env(safe-area-inset-top) + 46px)); display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; background: var(--glass); border-radius: 22px; padding: 10px; max-width: 520px; margin: auto; }
+
+.sw { width: 54px; padding: 0px; border: 3px solid rgba(255, 255, 255, 0.25); }
+
+.sw.sel { border-color: rgb(255, 255, 255); }
+
+#score { padding: 0px 10px; }
+
+#toast { position: absolute; left: 50%; top: 130px; transform: translateX(-50%); background: rgba(0, 0, 0, 0.75); padding: 10px 16px; border-radius: 14px; font-size: 15px; opacity: 0; transition: opacity 0.3s; width: max-content; max-width: 88vw; text-align: center; }
+
+#start { position: fixed; inset: 0px; z-index: 9; display: grid; place-items: center; padding: 24px; background: radial-gradient(120% 80% at 50% 0%, rgb(18, 50, 74) 0%, rgb(5, 7, 12) 60%); }
+
+#start .card { max-width: 440px; text-align: left; }
+
+#start h1 { font-size: 46px; line-height: 1.02; margin: 0px 0px 12px; letter-spacing: -0.02em; }
+
+#start h1 span { color: var(--acc); }
+
+#start p { color: rgb(195, 204, 224); margin: 0px 0px 14px; font-size: 17px; }
+
+#start ul { margin: 0px 0px 22px; padding-left: 20px; color: rgb(195, 204, 224); }
+
+#go { width: 100%; min-height: 58px; font-size: 19px; background: var(--acc); color: rgb(0, 16, 24); border: 0px; }
+
+#st { margin-top: 14px; font-size: 15px; color: rgb(159, 233, 255); min-height: 22px; }
+------MultipartBoundary--KFzYirpHS8jTEhStd2wPbzdW9ejT5Ijr4yLtHVEQyE------
