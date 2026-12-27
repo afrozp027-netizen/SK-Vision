@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mera Vision</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+canvas{position:relative;z-index:2;width:100%;height:100%;display:block}
+.yt{position:fixed;z-index:1;display:none;overflow:hidden}
+.yt iframe{width:100%;height:100%;border:0;pointer-events:none}
+input{position:fixed;z-index:3;left:10%;width:76%;top:15%;font:18px system-ui;padding:12px}
+button{z-index:3;position:fixed;inset:0;margin:auto;width:220px;height:70px;font:20px system-ui;border:0;border-radius:35px;background:#5ee0ff}
+</style>
+</head>
+<body>
+<div class="yt"><div id="L"></div></div><div class="yt"><div id="R"></div></div>
+<canvas id="c"></canvas>
+<input id="link" placeholder="YouTube link (khali chhod sakte ho)">
+<script src="https://www.youtube.com/iframe_api"></script>
+<button id="go">Start VR</button>
+<script>
+const go = document.getElementById('go'), c = document.getElementById('c'), g = c.getContext('2d');
+const eye = document.createElement('canvas'), e = eye.getContext('2d');
+const paint = document.createElement('canvas'), pg = paint.getContext('2d');
+const v = document.createElement('video'); v.muted = v.playsInline = true;
+let hl, pts = null, down = false, last = 0, mode = 'home', drag = null, prev = null, score = 0;
+let panel = {x: .5, y: .12}, ball = {x: .5, y: .6};
+const names = ['Draw', 'Game', 'Space', '3D', 'Clear', 'YouTube'];
+const frames = document.querySelectorAll('.yt'), link = document.getElementById('link');
+let players = [], show = true, playing = true, sc = {x: .5, y: .5, w: .6}, moving = false;
+function youtube() {
+  const m = link.value.match(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/);
+  players = ['L', 'R'].map((el, i) => new YT.Player(el, {videoId: m ? m[1] : 'aqz-KE-bpKQ', width: '100%', height: '100%',
+    playerVars: {autoplay: 1, playsinline: 1, controls: 0, mute: 1},
+    events: {onReady: ev => { if (!i) ev.target.unMute(); ev.target.playVideo(); }}}));
+  setInterval(() => { const [a, b] = players; if (a.getCurrentTime && b.seekTo && Math.abs(a.getCurrentTime() - b.getCurrentTime()) > .4) b.seekTo(a.getCurrentTime(), true); }, 3000);
+}
+let space = false, balls = [], held = null;
+const stars = Array.from({length: 120}, () => [Math.random(), Math.random(), Math.random() * 2 + 1]);
+
+go.onclick = async () => {
+  if (!window.YT || !YT.Player) { go.textContent = 'Dobara dabao'; return; }
+  go.textContent = 'Ruko...';
+  if (!players.length) youtube();
+  try {
+    try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (x) {}
+    v.srcObject = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: 640, height: 480}});
+    await v.play();
+    const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const {FilesetResolver, HandLandmarker} = await import(base + '/vision_bundle.mjs');
+    const files = await FilesetResolver.forVisionTasks(base + '/wasm');
+    const make = d => HandLandmarker.createFromOptions(files, {baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d}, runningMode: 'VIDEO', numHands: 1});
+    try { hl = await make('GPU'); } catch (x) { hl = await make('CPU'); }
+    go.remove(); link.remove(); requestAnimationFrame(loop);
+  } catch (x) { go.textContent = 'Dobara try karo'; alert(x.message); }
+};
+
+function box(x, y, w, h, on, text) {
+  e.fillStyle = on ? '#5ee0ffdd' : '#000a';
+  e.fillRect(x, y, w, h);
+  e.fillStyle = on ? '#000' : '#fff';
+  e.font = Math.round(h * .4) + 'px system-ui';
+  e.textAlign = 'center'; e.textBaseline = 'middle';
+  e.fillText(text, x + w / 2, y + h / 2);
+}
+
+function loop(t) {
+  const W = Math.floor(innerWidth / 2), H = innerHeight;
+  if (c.width !== W * 2 || c.height !== H) { c.width = W * 2; c.height = H; eye.width = paint.width = W; eye.height = paint.height = H; }
+  const k = Math.max(W / v.videoWidth, H / v.videoHeight), vw = v.videoWidth * k, vh = v.videoHeight * k;
+  if (t - last > 80) {
+    last = t;
+    const p = hl.detectForVideo(v, performance.now()).landmarks[0];
+    pts = p ? p.map(q => ({x: q.x * vw + (W - vw) / 2, y: q.y * vh + (H - vh) / 2})) : null;
+  }
+  if (space) {
+    e.fillStyle = '#050818'; e.fillRect(0, 0, W, H); e.fillStyle = '#fff';
+    stars.forEach(s => e.fillRect(s[0] * W, s[1] * H, s[2], s[2]));
+  } else e.drawImage(v, (W - vw) / 2, (H - vh) / 2, vw, vh);
+  e.drawImage(paint, 0, 0);
+
+  let tip = null, click = false;
+  if (pts) {
+    const d = (i, j) => Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+    const r = d(4, 8) / d(0, 9);
+    tip = {x: (pts[4].x + pts[8].x) / 2, y: (pts[4].y + pts[8].y) / 2};
+    if (!down && r < .3) { down = click = true; } else if (down && r > .5) down = false;
+  } else down = false;
+  const inside = (x, y, w, h) => tip && tip.x > x && tip.x < x + w && tip.y > y && tip.y < y + h;
+
+  const bw = W * .14, bh = H * .12, by = H * .8;
+  let used = false;
+  names.forEach((n, i) => {
+    const x = W * .03 + i * W * .16, over = inside(x, by, bw, bh);
+    box(x, by, bw, bh, over || mode === n, n);
+    if (over && click) {
+      used = true;
+      if (n === 'YouTube') { show = !show; playing = show; players.forEach(p => p.playVideo && (show ? p.playVideo() : p.pauseVideo())); }
+      else if (n === 'Clear') { pg.clearRect(0, 0, W, H); balls = []; }
+      else if (n === 'Space') space = !space;
+      else if (n === '3D') { if (balls.length < 6) balls.push({x: .2 + Math.random() * .6, y: .5, h: Math.random() * 360}); }
+      else mode = mode === n ? 'home' : n;
+    }
+  });
+
+  const pw = W * .4, ph = H * .16, px = panel.x * W - pw / 2, py = panel.y * H - ph / 2;
+  if (click && !used && inside(px, py, pw, ph)) { drag = true; used = true; }
+  if (!down) drag = false;
+  if (drag) panel = {x: tip.x / W, y: tip.y / H};
+  box(px, py, pw, ph, drag, new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}));
+
+  const sw = W * sc.w, sh = sw * 9 / 16, sx = sc.x * W - sw / 2, sy = sc.y * H - sh / 2;
+  if (show) {
+    ['-10s', playing ? 'Pause' : 'Play', '+10s', 'Bada', 'Chhota'].forEach((n, i) => {
+      const x = sx + i * sw / 5, y = sy + sh + 4, over = inside(x, y, sw / 5 - 4, H * .09);
+      box(x, y, sw / 5 - 4, H * .09, over, n);
+      if (!over || !click || used || !players.every(p => p.seekTo)) return;
+      used = true;
+      if (i === 1) { playing = !playing; players.forEach(p => playing ? p.playVideo() : p.pauseVideo()); }
+      else if (i === 3) sc.w = Math.min(.9, sc.w + .1);
+      else if (i === 4) sc.w = Math.max(.4, sc.w - .1);
+      else { const at = players[0].getCurrentTime() + (i ? 10 : -10); players.forEach(p => p.seekTo(at, true)); }
+    });
+    if (click && !used && !drag && inside(sx, sy, sw, sh)) { moving = used = true; }
+    if (moving && down) sc = {x: tip.x / W, y: tip.y / H, w: sc.w};
+    e.clearRect(sx, sy, sw, sh);
+  }
+  if (!down) moving = false;
+  frames.forEach((f, i) => Object.assign(f.style, {display: show ? 'block' : 'none', left: i * W + Math.max(0, sx) + 'px', top: sy + 'px', width: Math.min(sw, W - Math.max(0, sx), sx + sw) + 'px', height: sh + 'px'}));
+
+  const br = H * .1;
+  if (click && !used && !drag) { held = balls.find(b => Math.hypot(tip.x - b.x * W, tip.y - b.y * H) < br) || null; if (held) used = true; }
+  if (!down) held = null;
+  if (held) { held.x = tip.x / W; held.y = tip.y / H; }
+  balls.forEach(b => {
+    const x = b.x * W, y = b.y * H, s = e.createRadialGradient(x - br * .35, y - br * .35, br * .1, x, y, br);
+    s.addColorStop(0, '#fff'); s.addColorStop(.35, `hsl(${b.h},80%,55%)`); s.addColorStop(1, `hsl(${b.h},80%,15%)`);
+    e.fillStyle = s; e.beginPath(); e.arc(x, y, br, 0, 7); e.fill();
+  });
+
+  if (mode === 'Draw' && down && !used && !drag && !held && !moving) {
+    if (prev) { pg.strokeStyle = '#ff0'; pg.lineWidth = 5; pg.lineCap = 'round'; pg.beginPath(); pg.moveTo(prev.x, prev.y); pg.lineTo(tip.x, tip.y); pg.stroke(); }
+    prev = tip;
+  } else prev = null;
+
+  if (mode === 'Game') {
+    const R = H * .08, x = ball.x * W, y = ball.y * H;
+    e.fillStyle = '#f55'; e.beginPath(); e.arc(x, y, R, 0, 7); e.fill();
+    if (click && !used && Math.hypot(tip.x - x, tip.y - y) < R * 1.5) { score++; ball = {x: .15 + Math.random() * .7, y: .2 + Math.random() * .5}; }
+    box(W * .35, H * .04, W * .3, H * .09, false, 'Score ' + score);
+  }
+
+  if (pts) {
+    e.fillStyle = down ? '#0f0' : '#5ee0ff';
+    pts.forEach(q => { e.beginPath(); e.arc(q.x, q.y, 4, 0, 7); e.fill(); });
+  }
+  g.clearRect(0, 0, c.width, H); g.drawImage(eye, 0, 0); g.drawImage(eye, W, 0);
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
